@@ -1,0 +1,57 @@
+6 test days; 20190730 was used to build the method and is marked *
+
+the funds              20190730*   20190830   20191018   20191030   20191230   20200130   20210813
+  SPY spread_cents          1.13       1.24       1.25       1.24       1.23       1.50       1.11
+  SPY shares_waiting        1000        560        601        500        800        570        872
+  SPY shares_traded    7,140,483  9,610,605  8,729,610  7,077,330  6,277,597 11,615,292  4,688,362
+  IVV spread_cents          1.79       3.52       2.91       3.28       3.01       3.64       1.85
+  IVV shares_waiting         156        100        100        100        200        200        200
+  IVV shares_traded      544,902    491,539    225,281    309,983    268,311    526,341    291,369
+  VOO spread_cents          2.24       3.16       3.12       3.47       2.93       2.52       1.69
+  VOO shares_waiting         100        100        100        100        200        100        200
+  VOO shares_traded      169,441    534,636    112,061    209,021    200,882    566,749    296,930
+
+1. WHO MOVES FIRST
+  SPY first / chance    0.43/0.32  0.41/0.34  0.35/0.33  0.40/0.33  0.51/0.30  0.53/0.33  0.49/0.36
+  IVV first / chance    0.24/0.34  0.26/0.35  0.24/0.35  0.23/0.34  0.21/0.36  0.27/0.34  0.27/0.33
+  VOO first / chance    0.33/0.34  0.33/0.31  0.41/0.32  0.36/0.33  0.28/0.34  0.20/0.33  0.23/0.30
+  IVV still to come, 1 ms        0.55       0.50       0.46       0.52       0.51       0.61       0.61
+  IVV still to come, 1 s         0.48       0.52       0.52       0.58       0.50       0.60       0.63
+  IVV does the correcting        0.57       0.67       0.64       0.77       0.73       0.83       0.53
+  VOO still to come, 1 ms        0.55       0.51       0.45       0.53       0.53       0.59       0.67
+  VOO still to come, 1 s         0.41       0.55       0.52       0.55       0.53       0.62       0.65
+  VOO does the correcting        0.58       0.80       0.64       0.80       0.78       0.79       0.55
+    first in bursts          5 of 6 days
+    IVV later within 1 ms    4 of 6 days
+    IVV corrects             6 of 6 days
+    VOO later within 1 ms    5 of 6 days
+    VOO corrects             6 of 6 days
+  VERDICT: SPY has NOT been shown to lead
+
+2. HOW LONG GAPS LAST (ms), and share of the day open
+  sell SPY, buy IVV           3.6        7.3        1.7        2.4        0.2        1.4        1.5
+  sell SPY, buy VOO           8.2       10.3        1.3        1.7        0.1        1.5        4.9
+  sell IVV, buy SPY           5.6        2.8        1.2        0.6        0.4        0.7        3.2
+  sell IVV, buy VOO          10.1        4.7        0.8        1.1        0.1        0.6        0.6
+  sell VOO, buy SPY           5.4        3.1        2.7        1.4        0.6        1.2        1.3
+  sell VOO, buy IVV           7.7        1.4        1.7        4.8        0.1        0.9        1.0
+  test days: middle length of a pair-day 1.4 ms, from 0.1 to 10.3
+    p10: 0.04 ms
+    p25: 0.15 ms
+    p75: 23.75 ms
+    p90: 250.31 ms
+    with a 60 s memory: 0.9 ms
+    with a 1800 s memory: 1.8 ms
+  size when it opens: 0.22 cents a share (0.073 bp)
+  gaps a day, all pairs:       4,552      4,164      4,059      3,677      6,457     12,908      4,089
+  share of the day open:        4.9%       3.8%       2.4%       2.9%       5.3%       3.5%       2.8%
+
+3. DO THEY PAY
+  delay none    15,901 trades  before fees -0.50 bp  after fees -0.88 bp  won 0.01%  $-38,892
+  delay 20 us   15,890 trades  before fees -0.52 bp  after fees -0.90 bp  won 0.01%  $-43,993
+  delay 1 ms    15,769 trades  before fees -0.81 bp  after fees -1.19 bp  won 0.00%  $-78,005
+  delay 100 ms  15,143 trades  before fees -1.19 bp  after fees -1.58 bp  won 0.00%  $-101,698
+  pair-days ahead after fees at 20 us: 0 of 36
+  VERDICT: it does not pay
+  kindest case, $ a day:          68        142         75        184        112        185          8
+  gaps worth the fee:          9.0%      20.1%       8.4%      20.6%       9.9%      11.3%       2.3% 
