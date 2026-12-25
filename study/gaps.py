@@ -47,10 +47,10 @@ def episodes(open_: np.ndarray, t: np.ndarray, warm_ns: int = 60 * SECOND) -> tu
     return start[whole], end[whole]
 
 
-def gaps(a: Quotes, b: Quotes, least_bp: float = 0.0) -> dict:
+def gaps(a: Quotes, b: Quotes, least_bp: float = 0.0, memory_s: float = 300) -> dict:
     """Runs where selling a and buying b is ahead by more than least_bp, before fees."""
     t, ia, ib = merged(a, b)
-    fair = fair_ratio(t, np.log(a.mid[ia]) - np.log(b.mid[ib]))
+    fair = fair_ratio(t, np.log(a.mid[ia]) - np.log(b.mid[ib]), memory_s)
     edge = (np.log(a.bid[ia]) - np.log(b.ask[ib]) - fair) * 1e4
     start, end = episodes(edge > least_bp, t)
     return dict(t=t, ia=ia, ib=ib, fair=fair, edge=edge, start=start, end=end, lasted=t[end] - t[start])

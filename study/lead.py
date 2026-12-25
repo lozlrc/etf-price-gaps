@@ -1,6 +1,6 @@
 """Question 1: when the index moves, which fund moves first?
 
-Three ways, which can disagree if one of them is fooled:
+Several ways, which can disagree if one of them is fooled:
 
 cross_correlation   Hayashi and Yoshida's estimator for prices that change at
                     irregular times, with one series slid along the other
@@ -8,13 +8,16 @@ cross_correlation   Hayashi and Yoshida's estimator for prices that change at
                     grid, which would hide anything faster than the grid.
 still_to_come       When a moves, how much of b's matching move hasn't happened yet?
                     1 means a always leads, 0 that it always follows, 1/2 a draw.
+who_corrects        When two funds disagree, which one moves to end it? The one that
+                    does is following. This is the idea behind "component shares" in
+                    the price discovery literature (Gonzalo and Granger 1995).
 first_mover         For each burst in which all three funds step the same way, who
                     stepped first and how long the others took.
 """
 
 import numpy as np
 
-from tape import Quotes
+from tape import SECOND, Quotes
 
 LAGS_NS = np.unique(np.round(np.concatenate([[0], np.geomspace(1e3, 1e9, 61)])).astype(np.int64))
 
@@ -61,6 +64,22 @@ def still_to_come(a: Quotes, b: Quotes, window_ns: int = 100_000_000) -> float:
     later = value(np.searchsorted(tb, t + window_ns, side="right") - 1)
     before, after = (way * (just_before - earlier)).sum(), (way * (later - just_before)).sum()
     return float(after / (before + after))
+
+
+def who_corrects(a: Quotes, b: Quotes, horizon_ns: int = SECOND, every_ns: int = SECOND // 10) -> dict:
+    """Share of the correcting done by b, from regressing each fund's next move on how
+    far apart the two are now. 1 means b always comes to a, so a leads."""
+    from gaps import fair_ratio, merged
+
+    t, ia, ib = merged(a, b)
+    pa, pb = np.log(a.mid[ia]), np.log(b.mid[ib])
+    apart = pa - pb - fair_ratio(t, pa - pb)
+    grid = np.arange(t[0] + 60 * SECOND, t[-1] - horizon_ns, every_ns)
+    now, then = np.searchsorted(t, grid, side="right") - 1, np.searchsorted(t, grid + horizon_ns, side="right") - 1
+    z = apart[now] - apart[now].mean()
+    by_a = -(z * (pa[then] - pa[now])).sum() / (z**2).sum()  # a falls when it is too high
+    by_b = (z * (pb[then] - pb[now])).sum() / (z**2).sum()  # b rises when a is too high
+    return dict(share_b=float(by_b / (by_a + by_b)), closed=float(by_a + by_b))
 
 
 def lead_summary(a: Quotes, b: Quotes) -> dict:

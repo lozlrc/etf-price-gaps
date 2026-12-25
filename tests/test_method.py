@@ -10,7 +10,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "study"))
 from gaps import FEE, fair_ratio, gaps, trade  # noqa: E402
-from lead import cross_correlation, first_mover, lead_summary  # noqa: E402
+from lead import cross_correlation, first_mover, lead_summary, who_corrects  # noqa: E402
 from tape import SECOND, Quotes, at  # noqa: E402
 
 MS = 10**6
@@ -62,6 +62,16 @@ def test_lead():
     # with no leader the curve is flat around zero, so where exactly it peaks means nothing
     assert abs(r["peak_lag_ns"]) < 0.1 * MS and r["peak"] - r["at_zero"] < 0.005 and 0.45 < r["to_come"] < 0.55, r
     print("who leads: finds 5 and 20 ms delays, and no leader when there is none")
+
+
+def test_who_corrects():
+    a, _, c = market((0, 0, 400), moves=30000)
+    r, back = who_corrects(a, c), who_corrects(c, a)
+    assert r["share_b"] > 0.9 and back["share_b"] < 0.1 and r["closed"] > 0.6, (r, back)
+    same = market((0, 0, 0), flicker=(20000, 20000, 0), seed=3, moves=30000)
+    r = who_corrects(same[0], same[1])
+    assert 0.4 < r["share_b"] < 0.6, r  # both flicker, both fix their own flickers
+    print("who corrects: the late fund, and a draw when both are equally noisy")
 
 
 def test_first_mover():
@@ -131,6 +141,7 @@ def test_trade():
 
 if __name__ == "__main__":
     test_lead()
+    test_who_corrects()
     test_first_mover()
     test_fair_ratio()
     test_gaps()
